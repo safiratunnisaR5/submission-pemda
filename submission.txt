@@ -1,0 +1,160 @@
+### Judul Proyek:
+
+ETL Pipeline: Scraping, Transformasi, dan Penyimpanan Produk Fashion Studio Dicoding
+
+## Kriteria 1: Membuat ETL Pipeline dengan Prinsip Modular Code
+
+Proyek ini telah mengikuti prinsip *modular code* dengan cara memisahkan setiap tahapan proses ETL ke dalam file yang berbeda di dalam folder `utils/`:
+
+* `utils/extract.py`: Menangani proses web scraping dari URL sumber menggunakan `requests` dan `BeautifulSoup`.
+* `utils/transform.py`: Melakukan transformasi data termasuk pembersihan nilai "Price Unavailable", normalisasi teks, dan penghapusan duplikat.
+* `utils/load.py`: Menyimpan hasil data ke dua repositori:
+
+  * `products.csv` (lokal)
+  * Google Sheets menggunakan `google-api-python-client` (nilai plus).
+
+Tips & Trik yang Telah Diterapkan:
+
+* Penanganan perbedaan tag HTML antara `"Price Unavailable"` dan harga `$xxx`.
+* Menggunakan `.replace()`, `.strip()`, `.drop_duplicates()`, dan `.dropna()` untuk pembersihan data.
+* Mock request untuk testing pada `extract.py`.
+* Error Handling
+* Menggunakan library:
+
+  * beautifulsoup4
+  * google-api-python-client
+  * google-auth
+  * gspread
+  * oauth2client
+  * pandas
+  * psycopg2-binary
+  * pytest
+  * pytest-cov
+  * python-crontab
+  * python-dotenv
+  * requests
+  * SQLAlchemy
+
+## Cara Menjalankan Script ETL Pipeline:
+
+1. Sudah ter-install dependensi:
+   pip install -r requirements.txt
+
+2. Jalankan file `main.py`:
+   python main.py
+
+   ETL pipeline akan melakukan proses berikut:
+
+   * **Extract**: Mengambil data dari website [https://fashion-studio.dicoding.dev](https://fashion-studio.dicoding.dev) menggunakan requests + BeautifulSoup.
+   * **Transform**: Membersihkan data, menormalisasi kolom, memfilter data yang valid, dan mengubah format harga dari "\$xxx" menjadi angka menggunakan .replace(), .strip(), .extract(), dropna().
+   * **Load**: Menyimpan hasil ke file CSV (`products.csv`) **dan** mengunggah ke Google Sheets yang sudah tersedia kredensial (`google-sheets-api.json`).
+
+   ETL akan mengekstrak data dari website, melakukan transformasi, lalu akan load pada:
+
+   * File CSV: lihat pada file products.csv
+   * Google Sheets: Memastikan file `google-sheets-api.json` tersedia dan Spreadsheet ID sudah diatur pada file `load.py`.
+
+   Untuk melihat ID Google Sheet yang isinya data hasil scraping, saat menjalankan main.py akan ada hasil akhir pada output seperti ini:
+
+   * \[INFO] Data successfully uploaded to Google Sheet ID '1MFU19\_lYynU9PD7nQnfL-OFH28TVfXSK0O77pcyJkz4' (worksheet: Sheet1)
+
+## Kriteria 2: Menyimpan Data dalam Repositori Data
+
+Pipeline menyimpan data hasil ETL ke dalam dua repositori:
+
+1. `products.csv` → hasil transformasi disimpan secara lokal.
+2. Google Sheets → menggunakan API dengan kredensial dari file `google-sheets-api.json`.
+
+Kredensial ini telah dibuat dengan service account dan Google Sheet diatur agar dapat diakses seperti yang sudah dijelaskan pada Kriteria 1.
+
+## Kriteria 3: Menerapkan Unit Test
+
+Tiap fungsi utama pada ETL telah diuji dengan unit test menggunakan `pytest` dan `pytest-cov`.
+Struktur file uji:
+
+tests/
+├── test\_extract.py
+├── test\_transform.py
+└── test\_load.py
+
+1. Menjalankan perintah berikut di terminal:
+   python -m unittest discover -s tests
+
+* Pengujian dilakukan dengan pendekatan **mock testing** khusus untuk `extract.py` karena ada proses HTTP request.
+* Test coverage mencapai **86%**.
+
+## Cara Menjalankan Test Coverage:
+
+1. Jalankan perintah berikut:
+   pytest --cov=utils tests/
+
+File `.coverage` akan otomatis dibuat setelahnya.
+Hasil test coverage akan ditampilkan di terminal.
+
+## Penjelasan Tambahan
+
+### Folder `__pycache__/`
+
+* Folder ini otomatis terbentuk oleh Python saat file `.py` dijalankan.
+* Berisi file bytecode `.pyc` yang mempercepat eksekusi program.
+* Bisa dihapus, tidak memengaruhi fungsionalitas utama.
+
+### Folder `.pytest_cache/`
+
+* Dihasilkan saat `pytest` dijalankan.
+* Menyimpan cache hasil pengujian untuk mempercepat eksekusi pengujian berikutnya.
+* Tidak wajib dikirimkan saat submission, tapi bisa di-*gitignore*.
+
+### File `.coverage`
+
+* Dihasilkan otomatis saat `pytest` dijalankan dengan `--cov`.
+* Berisi data pelacakan cakupan kode dari pengujian.
+
+### Fungsi **init**.py di folder tests dan utils:
+
+* Membuat folder dikenali sebagai modul/package.
+* Menghindari error import relatif.
+* Wajib ada jika menggunakan pytest dari folder luar (python -m pytest).
+
+### Struktur Folder dan File:
+
+submission-pemda
+├── .env
+├── tests
+│   ├── test\_extract.py
+│   ├── test\_transform.py
+│   └── test\_load.py
+├── utils
+│   ├── extract.py
+│   ├── transform.py
+│   └── load.py
+├── main.py
+├── products.csv
+├── requirements.txt
+├── submission.txt
+├── google-sheets-api.json
+
+### Struktur setelah menjalankan Unit Test:
+
+submission-pemda
+├── tests
+│   ├── **pycache**
+│   ├── **init**.py
+│   ├── test\_extract.py
+│   ├── test\_load.py
+│   └── test\_transform.py
+├── utils
+│   ├── **pycache**
+│   ├── **init**.py
+│   ├── extract.py
+│   ├── load.py
+│   └── transform.py
+├── .coverage
+├── .env
+├── google-sheets-api.json
+├── main.py
+├── products.csv
+├── requirements.txt
+├── submission.txt
+
+Asalkan file-file yang diminta ADA pada struktur file. Pada file-file yang muncul otomatis itu bisa dihapus, kecuali file **init**.py pada folder utils dan tests yang diperlukan untuk melakukan Unit Test.
